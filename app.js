@@ -41,7 +41,7 @@ function clearProductForm(){["pCode","pName","pBenefit","pRegular","pOffer"].for
 async function saveProduct(){if(!isAdmin)return;const codigo=$("pCode").value.trim().toUpperCase(),nombre=$("pName").value.trim(),beneficio=$("pBenefit").value.trim(),regular=Number($("pRegular").value),raw=$("pOffer").value,offer=raw===""?null:Number(raw);if(!codigo||!nombre||$("pRegular").value===""||!Number.isFinite(regular)||regular<0||(offer!==null&&(!Number.isFinite(offer)||offer<0))){toast("Completa código, nombre y precio regular correctamente");return}if(offer!==null&&offer>regular){toast("El precio de oferta no puede superar el precio regular");return}await put(PRODUCTS,{codigo,nombre,beneficio_adicional:beneficio,precio_regular:regular,tipo_oferta:offer===null?"Sin oferta":$("pType").value,precio_oferta:offer});clearProductForm();await refresh();try{await pushLocalToCloud();toast("Producto guardado y sincronizado")}catch(e){toast("Guardado localmente; nube pendiente: "+e.message)}}
 function renderProducts(){if(!$("productsList"))return;$("productCount").textContent=products.length+" productos";$("productsList").innerHTML=[...products].sort((a,b)=>a.codigo.localeCompare(b.codigo)).map(p=>`<div class="product"><div><strong>${esc(p.codigo)} · ${esc(p.nombre)}</strong><small>${money(p.precio_oferta??p.precio_regular)} · Descuento ${money(discount(p.precio_regular,p.precio_oferta))}</small></div><div class="row actions"><button class="secondary small" data-pedit="${esc(p.codigo)}">Editar</button><button class="danger small" data-pdelete="${esc(p.codigo)}">Borrar</button></div></div>`).join("")||'<p class="muted">Todavía no hay productos.</p>'}
 function fillMainProductSelect(){const select=$("cMain");if(!select)return;const old=select.value;select.innerHTML='<option value="">Selecciona el producto principal</option>'+[...products].sort((a,b)=>a.codigo.localeCompare(b.codigo)).map(p=>`<option value="${esc(p.codigo)}">${esc(p.codigo)} · ${esc(p.nombre)}</option>`).join("");if(products.some(p=>p.codigo===old))select.value=old}
-function comboId(main,name){return main+"::"+name.trim().toLocaleLowerCase("es")}
+function comboId(main,components){const key=normalize(components).slice(0,180);return String(main).trim().toUpperCase()+"::"+key}
 function clearComboForm(){["cName","cComponents","cRegular","cOffer"].forEach(id=>$(id).value="");$("cMain").value="";$("cType").value="Precio especial";$("saveComboBtn").textContent="GUARDAR COMBO"}
 async function saveCombo(){
  if(!isAdmin){toast("Ingresa a Administración para guardar combos");return}
@@ -104,7 +104,7 @@ async function importProducts(){
 async function importCombos(){
  if(!isAdmin)return;
  const file=$("comboCsv").files[0];
- if(!file){toast("Selecciona un archivo Excel (.xlsx) o CSV (.csv) de combos");return}
+ if(!file){toast("Selecciona el Excel (.xlsx) o CSV (.csv) de combos");return}
  try{
   const rows=await readWorkbookRows(file);
   if(!rows.length)throw Error("La hoja seleccionada está vacía");
@@ -124,26 +124,34 @@ async function importCombos(){
         colTipo=idx("tipo_de_oferta","tipo_oferta","tipo_promocion"),
         colOferta=idx("precio_de_oferta","precio_oferta","precio_promocional");
   const productByCode=new Map(products.map(p=>[String(p.codigo).trim().toUpperCase(),p]));
-  const imported=[];let skipped=0,missingMain=0;
+  const imported=[], seen=new Set();let blank=0,invalid=0,missingMain=0,duplicates=0;
   for(const row of rows.slice(header.index+1)){
    const productoPrincipal=cell(row,colPrincipal).toUpperCase();
    const nombreCombo=cell(row,colNombre);
    const detalleComponentes=cell(row,colComponentes);
    const precioRegularRaw=cell(row,colRegular);
    const precioOfertaRaw=cell(row,colOferta);
-   if(!productoPrincipal&&!nombreCombo&&!detalleComponentes&&!precioRegularRaw&&!precioOfertaRaw)continue;
+   if(!productoPrincipal&&!nombreCombo&&!detalleComponentes&&!precioRegularRaw&&!precioOfertaRaw){blank++;continue}
    const precioRegular=num(precioRegularRaw);
    const precioOferta=colOferta<0||!precioOfertaRaw?null:num(precioOfertaRaw);
-   if(!productByCode.has(productoPrincipal)){skipped++;missingMain++;continue}
-   if(!nombreCombo||!detalleComponentes||!Number.isFinite(precioRegular)||precioRegular<0||(precioOferta!==null&&(!Number.isFinite(precioOferta)||precioOferta<0||precioOferta>precioRegular))){skipped++;continue}
-   imported.push({id:comboId(productoPrincipal,nombreCombo),producto_principal:productoPrincipal,nombre_combo:nombreCombo,componentes:detalleComponentes,tipo_oferta:cell(row,colTipo)||(precioOferta===null?"Sin oferta":"Precio especial"),precio_regular:precioRegular,precio_oferta:precioOferta});
+   if(!productByCode.has(productoPrincipal)){missingMain++;continue}
+   if(!nombreCombo||!detalleComponentes||!Number.isFinite(precioRegular)||precioRegular<0||(precioOferta!==null&&(!Number.isFinite(precioOferta)||precioOferta<0||precioOferta>precioRegular))){invalid++;continue}
+   const id=comboId(productoPrincipal,detalleComponentes);
+   if(seen.has(id)){duplicates++;continue}
+   seen.add(id);
+   imported.push({id,producto_principal:productoPrincipal,nombre_combo:nombreCombo,componentes:detalleComponentes,tipo_oferta:cell(row,colTipo)||(precioOferta===null?"Sin oferta":"Precio especial"),precio_regular:precioRegular,precio_oferta:precioOferta});
   }
-  if(!imported.length)throw Error(`No se importó ningún combo. Filas omitidas: ${skipped}; códigos principales no encontrados: ${missingMain}. Comprueba primero que los productos estén importados.`);
+  if(!imported.length)throw Error("No se importaron combos. Revisa el Excel y que los productos principales existan en el catálogo.");
+  if(missingMain||invalid||duplicates)throw Error(`Importación cancelada para proteger el catálogo. Filas con producto principal inexistente: ${missingMain}; filas inválidas: ${invalid}; duplicados por producto + componentes: ${duplicates}. Corrige el Excel y vuelve a intentarlo.`);
+  const ok=confirm(`Vas a reemplazar TODOS los combos actuales por los ${imported.length} combos del archivo.\n\n• Los combos nuevos se agregarán.\n• Los combos editados se actualizarán.\n• Los que ya no estén en el Excel se retirarán.\n\nLos productos no se modificarán. ¿Deseas continuar?`);
+  if(!ok)return;
+  const result=await api("replace_combos",{combos:imported});
+  await clearStore(COMBOS);
   for(const combo of imported)await put(COMBOS,combo);
   await refresh();
-  try{await pushLocalToCloud()}catch(syncError){console.warn("cloud sync",syncError)}
-  toast(`${imported.length} combos importados/actualizados${skipped?`; ${skipped} filas omitidas`:""}`);
- }catch(error){console.error("importCombos",error);toast("Error al importar combos: "+(error?.message||"error desconocido"))}
+  if($("syncStatus"))$("syncStatus").textContent=`Combos publicados: ${result.combos} · ${new Date().toLocaleString("es-PE")}`;
+  toast(`Catálogo de combos reemplazado: ${result.combos} combos. Se retiraron los registros anteriores que no figuran en el Excel.`);
+ }catch(error){console.error("importCombos",error);toast("No se actualizó el catálogo: "+(error?.message||"error desconocido"))}
 }
 function download(name,content,type){
  try{
