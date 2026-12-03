@@ -1,39 +1,28 @@
-# SONIA PRODUCT FINDER — Versión 2.0
+# SONIA PRODUCT FINDER — Versión 3.0
 
-## Qué incluye
-- Búsqueda por código del producto principal.
-- Ficha del producto con precio regular, oferta y descuento calculado automáticamente.
-- Botón VER MÁS que despliega los combos y promociones asociados a ese producto.
-- Administración de productos y combos por separado.
-- Los combos se relacionan con el código del producto principal y no necesitan código propio.
-- Importación/exportación CSV separada para productos y combos.
-- Respaldo JSON conjunto de productos y combos.
-- IndexedDB local, PIN local básico y PWA/offline.
+## Importador Excel y CSV offline
+- Importa productos y combos desde archivos `.xlsx` o `.csv`.
+- Todo el procesamiento ocurre en el navegador; no requiere conexión a internet ni envía archivos a un servidor.
+- Para Excel con varias hojas, aparece una selección de hoja por número y nombre.
+- CSV detecta coma, punto y coma o tabulador, admite UTF-8/BOM y Windows-1252.
+- Normaliza encabezados: tildes, mayúsculas, espacios y guiones bajos.
+- Acepta precios con `S/`, separadores de miles y coma o punto decimal.
 
-## Estructura de datos
-### Productos
-`codigo,nombre_del_producto,precio_regular,tipo_de_oferta,precio_de_oferta,descuento_aplicado`
+## Encabezados de productos
+`CODIGO, NOMBRE DEL PRODUCTO, PRECIO REGULAR, TIPO DE OFERTA, PRECIO DE OFERTA, DESCUENTO APLICADO`
 
-### Combos
-`producto_principal,nombre_del_combo,componentes,precio_regular,tipo_de_oferta,precio_de_oferta,descuento_aplicado`
+El descuento se calcula automáticamente. La columna es opcional al importar.
 
-`descuento_aplicado` es calculado por la app (precio regular menos precio de oferta; si no hay oferta, es cero). La columna se incluye en las plantillas/exportaciones como referencia, pero no se utiliza para calcular ni se requiere al importar.
+## Encabezados de combos
+`PRODUCTO PRINCIPAL, NOMBRE DEL COMBO, COMPONENTES, PRECIO REGULAR, TIPO DE OFERTA, PRECIO DE OFERTA, DESCUENTO APLICADO`
 
-Un combo queda identificado por la combinación de `producto_principal` + `nombre_del_combo`. Si se importa otro registro con esa misma combinación, se actualiza.
+El producto principal debe existir previamente en la base local del dispositivo. Los combos se identifican por producto principal + nombre del combo.
 
-## Migración desde versión 1
-La base de datos local conserva la tabla de productos existente y crea una tabla adicional para combos. No se borra la información local anterior. Si la app anterior ya tenía productos guardados, se conservan en el mismo navegador/dispositivo.
+## Compatibilidad XLSX
+El lector integrado utiliza APIs del navegador para leer el contenedor XLSX y sus hojas, sin bibliotecas CDN. Requiere navegador moderno con `DecompressionStream` (Chrome/Edge actuales). CSV sigue disponible como alternativa compatible.
 
-## Publicar actualización en GitHub Pages
-1. Descomprime el ZIP.
-2. En GitHub abre el repositorio `sonia-product-finder`.
-3. En Code, entra a la raíz del repositorio (no dentro de `sonia_product_finder`).
-4. Add file → Upload files y sube los archivos del interior de esta carpeta, reemplazando los archivos existentes cuando GitHub lo indique.
-5. Commit changes. GitHub Pages volverá a publicar la app.
-6. Recarga la aplicación. Si ves la versión anterior, cierra y vuelve a abrirla o recarga tras unos minutos; el Service Worker puede conservar recursos anteriores durante un breve periodo.
+## Publicar
+Sube el contenido de esta carpeta a la raíz del repositorio GitHub Pages, reemplazando los archivos anteriores. `sw.js` usa una nueva versión de caché para forzar la descarga de los recursos actualizados.
 
-## Importante sobre los dispositivos
-Cada dispositivo mantiene su propia base local. Para compartir actualizaciones entre teléfonos, importa en cada dispositivo el CSV de productos y el CSV de combos. El JSON es un respaldo completo, no un archivo de importación desde la interfaz actual.
-
-## Seguridad
-El PIN es una barrera local básica y no ofrece control de acceso empresarial. No almacenes costos, márgenes ni datos confidenciales.
+## Datos y privacidad
+Los datos se guardan localmente en IndexedDB de cada dispositivo. Los archivos importados se procesan localmente. Cada dispositivo necesita importar su propia actualización. El PIN de administración es una barrera local básica, no seguridad empresarial.
