@@ -30,7 +30,23 @@ function renderProducts(){if(!$("productsList"))return;$("productCount").textCon
 function fillMainProductSelect(){const select=$("cMain");if(!select)return;const old=select.value;select.innerHTML='<option value="">Selecciona el producto principal</option>'+[...products].sort((a,b)=>a.codigo.localeCompare(b.codigo)).map(p=>`<option value="${esc(p.codigo)}">${esc(p.codigo)} · ${esc(p.nombre)}</option>`).join("");if(products.some(p=>p.codigo===old))select.value=old}
 function comboId(main,name){return main+"::"+name.trim().toLocaleLowerCase("es")}
 function clearComboForm(){["cName","cComponents","cRegular","cOffer"].forEach(id=>$(id).value="");$("cMain").value="";$("cType").value="Precio especial";$("saveComboBtn").textContent="GUARDAR COMBO"}
-async function saveCombo(){if(!isAdmin)return;const main=$("cMain").value,name=$("cName").value.trim(),components=$("cComponents").value.trim(),regular=Number($("cRegular").value),raw=$("cOffer").value,offer=raw===""?null:Number(raw);if(!main||!name||!components||$("cRegular").value===""||!Number.isFinite(regular)||regular<0||(offer!==null&&(!Number.isFinite(offer)||offer<0))){toast("Completa producto principal, nombre, componentes y precio regular");return}if(offer!==null&&offer>regular){toast("El precio de oferta no puede superar el precio regular");return}const id=comboId(main,name);await put(COMBOS,{id,producto_principal:main,nombre_combo:name,componentes,precio_regular:regular,tipo_oferta:offer===null?"Sin oferta":$("cType").value,precio_oferta:offer});clearComboForm();await refresh();toast("Combo guardado")}
+async function saveCombo(){
+ if(!isAdmin){toast("Ingresa a Administración para guardar combos");return}
+ try{
+  const productoPrincipal=$("cMain").value.trim().toUpperCase();
+  const nombreCombo=$("cName").value.trim();
+  const detalleComponentes=$("cComponents").value.trim();
+  const precioRegular=num($("cRegular").value);
+  const precioOfertaTexto=$("cOffer").value.trim();
+  const precioOferta=precioOfertaTexto===""?null:num(precioOfertaTexto);
+  if(!productoPrincipal||!nombreCombo||!detalleComponentes||$("cRegular").value.trim()===""||!Number.isFinite(precioRegular)||precioRegular<0||(precioOferta!==null&&(!Number.isFinite(precioOferta)||precioOferta<0))){toast("Completa producto principal, nombre, componentes y precio regular válido");return}
+  if(!products.some(p=>String(p.codigo).trim().toUpperCase()===productoPrincipal)){toast("El producto principal no existe en la base de productos");return}
+  if(precioOferta!==null&&precioOferta>precioRegular){toast("El precio de oferta no puede superar el precio regular");return}
+  const id=comboId(productoPrincipal,nombreCombo);
+  await put(COMBOS,{id,producto_principal:productoPrincipal,nombre_combo:nombreCombo,componentes:detalleComponentes,precio_regular:precioRegular,tipo_oferta:precioOferta===null?"Sin oferta":$("cType").value,precio_oferta:precioOferta});
+  await refresh();clearComboForm();toast("Combo guardado correctamente");
+ }catch(error){console.error("saveCombo",error);toast("No se pudo guardar el combo: "+(error?.message||"error de almacenamiento"))}
+}
 function renderCombos(){if(!$("combosList"))return;$("comboCount").textContent=combos.length+" combos";$("combosList").innerHTML=[...combos].sort((a,b)=>a.producto_principal.localeCompare(b.producto_principal)||a.nombre_combo.localeCompare(b.nombre_combo)).map(c=>{const p=products.find(x=>x.codigo===c.producto_principal);return `<div class="product"><div><strong>${esc(c.producto_principal)} · ${esc(c.nombre_combo)}</strong><small>${esc(p?.nombre||"Producto principal no encontrado")} · ${money(c.precio_oferta??c.precio_regular)}</small></div><div class="row actions"><button class="secondary small" data-cedit="${esc(c.id)}">Editar</button><button class="danger small" data-cdelete="${esc(c.id)}">Borrar</button></div></div>`}).join("")||'<p class="muted">Todavía no hay combos.</p>'}
 $("productsList").addEventListener("click",async e=>{const edit=e.target.dataset.pedit,delCode=e.target.dataset.pdelete;if(edit){const p=products.find(x=>x.codigo===edit);$("pCode").value=p.codigo;$("pName").value=p.nombre;$("pRegular").value=p.precio_regular;$("pType").value=p.tipo_oferta||"Sin oferta";$("pOffer").value=p.precio_oferta??"";$("saveProductBtn").textContent="ACTUALIZAR PRODUCTO";window.scrollTo({top:0,behavior:"smooth"})}if(delCode&&confirm("¿Eliminar "+delCode+" y sus combos asociados?")){await del(PRODUCTS,delCode);for(const c of combos.filter(x=>x.producto_principal===delCode))await del(COMBOS,c.id);await refresh();toast("Producto y combos asociados eliminados")}});
 $("combosList").addEventListener("click",async e=>{const id=e.target.dataset.cedit,delId=e.target.dataset.cdelete;if(id){const c=combos.find(x=>x.id===id);$("cMain").value=c.producto_principal;$("cName").value=c.nombre_combo;$("cComponents").value=c.componentes;$("cRegular").value=c.precio_regular;$("cType").value=c.tipo_oferta||"Sin oferta";$("cOffer").value=c.precio_oferta??"";$("saveComboBtn").textContent="ACTUALIZAR COMBO";window.scrollTo({top:0,behavior:"smooth"})}if(delId&&confirm("¿Eliminar este combo?")){await del(COMBOS,delId);await refresh();toast("Combo eliminado")}});
@@ -60,32 +76,35 @@ async function importCombos(){
    ["componentes","productos_incluidos","detalle_combo"],
    ["precio_regular","precio"]
   ]);
-  if(header.index<0)throw Error("No encuentro los encabezados requeridos. Se necesitan PRODUCTO PRINCIPAL, NOMBRE DEL COMBO, COMPONENTES y PRECIO REGULAR. Revisa que los encabezados estén en una sola fila.");
+  if(header.index<0)throw Error("No encuentro los encabezados requeridos: PRODUCTO PRINCIPAL, NOMBRE DEL COMBO, COMPONENTES y PRECIO REGULAR.");
   const head=header.head;
-  const idx=(...keys)=>{for(const k of keys){const i=head.indexOf(normalize(k));if(i>=0)return i}return -1};
-  const mi=idx("producto_principal","codigo_producto_principal","codigo_del_producto_principal"),
-        ni=idx("nombre_del_combo","nombre_combo","combo"),
-        ci=idx("componentes","productos_incluidos","detalle_combo"),
-        ri=idx("precio_regular","precio"),
-        ti=idx("tipo_de_oferta","tipo_oferta","tipo_promocion"),
-        oi=idx("precio_de_oferta","precio_oferta","precio_promocional");
+  const idx=(...keys)=>{for(const key of keys){const position=head.indexOf(normalize(key));if(position>=0)return position}return -1};
+  const colPrincipal=idx("producto_principal","codigo_producto_principal","codigo_del_producto_principal"),
+        colNombre=idx("nombre_del_combo","nombre_combo","combo"),
+        colComponentes=idx("componentes","productos_incluidos","detalle_combo"),
+        colRegular=idx("precio_regular","precio"),
+        colTipo=idx("tipo_de_oferta","tipo_oferta","tipo_promocion"),
+        colOferta=idx("precio_de_oferta","precio_oferta","precio_promocional");
   const productByCode=new Map(products.map(p=>[String(p.codigo).trim().toUpperCase(),p]));
-  let count=0, skipped=0, missingMain=0;
-  const imported=[];
-  for(const r of rows.slice(header.index+1)){
-   const main=cell(r,mi).toUpperCase(),name=cell(r,ni),components=cell(r,ci),regularRaw=cell(r,ri),offerRaw=cell(r,oi);
-   if(!main&&!name&&!components&&!regularRaw&&!offerRaw)continue;
-   const regular=num(regularRaw),offer=oi<0||!offerRaw?null:num(offerRaw);
-   if(!productByCode.has(main)){skipped++;missingMain++;continue}
-   if(!name||!components||!Number.isFinite(regular)||regular<0||(offer!==null&&(!Number.isFinite(offer)||offer<0||offer>regular))){skipped++;continue}
-   const item={id:comboId(main,name),producto_principal:main,nombre_combo:name,componentes,tipo_oferta:cell(r,ti)||(offer===null?"Sin oferta":"Precio especial"),precio_regular:regular,precio_oferta:offer};
-   imported.push(item);
+  const imported=[];let skipped=0,missingMain=0;
+  for(const row of rows.slice(header.index+1)){
+   const productoPrincipal=cell(row,colPrincipal).toUpperCase();
+   const nombreCombo=cell(row,colNombre);
+   const detalleComponentes=cell(row,colComponentes);
+   const precioRegularRaw=cell(row,colRegular);
+   const precioOfertaRaw=cell(row,colOferta);
+   if(!productoPrincipal&&!nombreCombo&&!detalleComponentes&&!precioRegularRaw&&!precioOfertaRaw)continue;
+   const precioRegular=num(precioRegularRaw);
+   const precioOferta=colOferta<0||!precioOfertaRaw?null:num(precioOfertaRaw);
+   if(!productByCode.has(productoPrincipal)){skipped++;missingMain++;continue}
+   if(!nombreCombo||!detalleComponentes||!Number.isFinite(precioRegular)||precioRegular<0||(precioOferta!==null&&(!Number.isFinite(precioOferta)||precioOferta<0||precioOferta>precioRegular))){skipped++;continue}
+   imported.push({id:comboId(productoPrincipal,nombreCombo),producto_principal:productoPrincipal,nombre_combo:nombreCombo,componentes:detalleComponentes,tipo_oferta:cell(row,colTipo)||(precioOferta===null?"Sin oferta":"Precio especial"),precio_regular:precioRegular,precio_oferta:precioOferta});
   }
-  if(!imported.length)throw Error(`No se importó ningún combo. Filas omitidas: ${skipped}. Verifica que los códigos principales ya existan en Productos y que coincidan exactamente.`);
-  for(const item of imported)await put(COMBOS,item);
+  if(!imported.length)throw Error(`No se importó ningún combo. Filas omitidas: ${skipped}; códigos principales no encontrados: ${missingMain}. Comprueba primero que los productos estén importados.`);
+  for(const combo of imported)await put(COMBOS,combo);
   await refresh();
-  toast(`${count=imported.length} combos importados/actualizados${skipped?`; ${skipped} filas omitidas`:""}${missingMain?`; ${missingMain} sin producto principal registrado`:""}`);
- }catch(e){toast("Error al importar combos: "+e.message)}
+  toast(`${imported.length} combos importados/actualizados${skipped?`; ${skipped} filas omitidas`:""}`);
+ }catch(error){console.error("importCombos",error);toast("Error al importar combos: "+(error?.message||"error desconocido"))}
 }
 function download(name,content,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1200)}
 function csvQuote(v){return '"'+String(v??"").replace(/"/g,'""')+'"'}

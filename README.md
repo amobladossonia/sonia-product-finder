@@ -1,4 +1,4 @@
-# SONIA PRODUCT FINDER — Versión 3.0
+# SONIA PRODUCT FINDER — Versión 3.4
 
 ## Importador Excel y CSV offline
 - Importa productos y combos desde archivos `.xlsx` o `.csv`.
@@ -33,3 +33,9 @@ Los datos se guardan localmente en IndexedDB de cada dispositivo. Los archivos i
 - Detecta la fila de encabezados dentro de las primeras 15 filas.
 - Omite filas vacías y reporta filas omitidas o códigos principales no registrados.
 - Actualiza el caché del Service Worker para forzar la descarga de esta versión.
+
+## Versión 3.4 – corrección de combos y selector de archivos
+- Selector de productos y combos declara explícitamente compatibilidad con `.xlsx` y `.csv`.
+- Guardado manual de combos reescrito con nombres de variables consistentes, validación del producto principal y captura visible de errores de IndexedDB.
+- Importación de combos reescrita para evitar referencias a variables inexistentes y mantener el detalle de componentes.
+- Caché PWA actualizada a `sonia-pwa-v3-4` para evitar que Chrome reutilice el JavaScript anterior.
