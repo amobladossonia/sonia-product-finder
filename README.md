@@ -1,4 +1,4 @@
-# SONIA Product Finder 4.0
+# SONIA Product Finder 4.1
 
 Actualización visual con identidad SONIA: logotipo oficial, paleta azul noche/blanco/rojo, ícono responsive para celulares y tablets y mejoras de interfaz retail.
 

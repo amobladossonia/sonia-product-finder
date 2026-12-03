@@ -130,14 +130,35 @@ async function importCombos(){
   toast(`${imported.length} combos importados/actualizados${skipped?`; ${skipped} filas omitidas`:""}`);
  }catch(error){console.error("importCombos",error);toast("Error al importar combos: "+(error?.message||"error desconocido"))}
 }
-function download(name,content,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1200)}
+function download(name,content,type){
+ try{
+  const blob=new Blob([content],{type});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;a.download=name;a.style.display="none";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),5000);
+  return true;
+ }catch(error){console.error("download",error);toast("No se pudo iniciar la descarga. Revisa los permisos de descargas del navegador.");return false}
+}
 function csvQuote(v){return '"'+String(v??"").replace(/"/g,'""')+'"'}
 function exportProducts(){const cols=["codigo","nombre_del_producto","beneficio_adicional","precio_regular","tipo_de_oferta","precio_de_oferta","descuento_aplicado"];download("sonia_productos.csv","\ufeff"+[cols.join(","),...products.map(p=>cols.map(k=>csvQuote(k==="descuento_aplicado"?discount(p.precio_regular,p.precio_oferta).toFixed(2):p[k])).join(","))].join("\r\n"),"text/csv;charset=utf-8")}
 function exportCombos(){const cols=["producto_principal","nombre_del_combo","componentes","precio_regular","tipo_de_oferta","precio_de_oferta","descuento_aplicado"];download("sonia_combos.csv","\ufeff"+[cols.join(","),...combos.map(c=>cols.map(k=>csvQuote(k==="descuento_aplicado"?discount(c.precio_regular,c.precio_oferta).toFixed(2):c[k])).join(","))].join("\r\n"),"text/csv;charset=utf-8")}
-function exportJSON(){download("sonia_respaldo_completo.json",JSON.stringify({productos,combos},null,2),"application/json")}
+async function exportJSON(){
+ try{
+  // Leer directamente de IndexedDB para respaldar siempre los datos persistidos.
+  const savedProducts=await getAll(PRODUCTS);
+  const savedCombos=await getAll(COMBOS);
+  const payload={version:1,fecha_respaldo:new Date().toISOString(),productos:savedProducts,combos:savedCombos};
+  const ok=download("sonia_respaldo_completo.json",JSON.stringify(payload,null,2),"application/json");
+  if(ok)toast(`Respaldo preparado: ${savedProducts.length} productos y ${savedCombos.length} combos`);
+ }catch(error){console.error("exportJSON",error);toast("No se pudo generar el respaldo: "+(error?.message||"error desconocido"))}
+}
 function productTemplate(){download("plantilla_productos_sonia.csv","\ufeffcodigo,nombre_del_producto,beneficio_adicional,precio_regular,tipo_de_oferta,precio_de_oferta,descuento_aplicado\r\nCAM001,Cama marca X de 2 plazas,Regalo sorpresa,1000,Sin oferta,,0.00\r\n","text/csv;charset=utf-8")}
 function comboTemplate(){download("plantilla_combos_sonia.csv","\ufeffproducto_principal,nombre_del_combo,componentes,precio_regular,tipo_de_oferta,precio_de_oferta,descuento_aplicado\r\nCAM001,Cama + colchón Paraíso,Cama marca X de 2 plazas + colchón Paraíso de 2 plazas,1350,Precio especial,1200,150.00\r\n","text/csv;charset=utf-8")}
 function changePin(){const pin=$("newPin").value;if(!/^\d{4,8}$/.test(pin)){toast("El PIN debe tener entre 4 y 8 dígitos");return}localStorage.setItem(PIN_KEY,pin);$("newPin").value="";toast("PIN actualizado en este dispositivo")}
 $("searchTab").onclick=()=>switchView("search");$("adminTab").onclick=()=>switchView("admin");$("searchBtn").onclick=search;$("query").addEventListener("keydown",e=>{if(e.key==="Enter")search()});$("loginBtn").onclick=login;$("pin").addEventListener("keydown",e=>{if(e.key==="Enter")login()});$("saveProductBtn").onclick=saveProduct;$("clearProductBtn").onclick=clearProductForm;$("saveComboBtn").onclick=saveCombo;$("clearComboBtn").onclick=clearComboForm;$("importProductsBtn").onclick=importProducts;$("importCombosBtn").onclick=importCombos;$("exportProductsBtn").onclick=exportProducts;$("exportCombosBtn").onclick=exportCombos;$("backupBtn").onclick=exportJSON;$("productTemplateBtn").onclick=productTemplate;$("comboTemplateBtn").onclick=comboTemplate;$("changePinBtn").onclick=changePin;$("logoutBtn").onclick=logout;
 function connection(){$("connection").textContent=navigator.onLine?"● LISTA":"● SIN INTERNET"}window.addEventListener("online",connection);window.addEventListener("offline",connection);connection();
-(async()=>{try{db=await openDB();await seed();if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js?v=4.0",{updateViaCache:"none"}).then(reg=>reg.update()).catch(()=>{})}catch(e){toast("No se pudo iniciar la base de datos local")}})();
+(async()=>{try{db=await openDB();await seed();if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js?v=4.1",{updateViaCache:"none"}).then(reg=>reg.update()).catch(()=>{})}catch(e){toast("No se pudo iniciar la base de datos local")}})();
