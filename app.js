@@ -42,10 +42,51 @@ async function unzipXlsx(file){const bytes=new Uint8Array(await file.arrayBuffer
  async function get(name){const e=entries.get(name);if(!e) return null;const lp=e.local,nl=view.getUint16(lp+26,true),el=view.getUint16(lp+28,true),from=lp+30+nl+el,data=bytes.slice(from,from+e.compressed);if(e.method===0)return data;if(e.method!==8)throw Error('Método de compresión XLSX no compatible');if(!('DecompressionStream'in window))throw Error('Este navegador no permite descomprimir XLSX. Usa CSV o actualiza Chrome.');const stream=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return new Uint8Array(await new Response(stream).arrayBuffer())}
  const wb=xmlDoc(await get('xl/workbook.xml')),rels=xmlDoc(await get('xl/_rels/workbook.xml.rels')),relMap=new Map([...rels.getElementsByTagName('Relationship')].map(x=>[x.getAttribute('Id'),x.getAttribute('Target')]));const sheets=[...wb.getElementsByTagName('sheet')].map(x=>{let target=relMap.get(x.getAttribute('r:id'))||'';target=target.replace(/^\//,'');if(!target.startsWith('xl/'))target='xl/'+target;return{name:x.getAttribute('name'),path:target}});const ssBytes=await get('xl/sharedStrings.xml'),shared=ssBytes?[...xmlDoc(ssBytes).getElementsByTagName('si')].map(si=>[...si.getElementsByTagName('t')].map(t=>t.textContent).join('')):[];return {sheets,shared,readSheet:async index=>{const data=await get(sheets[index].path);if(!data)throw Error('No se pudo leer la hoja seleccionada');const doc=xmlDoc(data);if(doc.getElementsByTagName('parsererror').length)throw Error('La hoja Excel contiene XML inválido');const rows=[];for(const rowNode of [...doc.getElementsByTagName('row')]){const row=[];for(const cell of [...rowNode.getElementsByTagName('c')]){const ref=cell.getAttribute('r')||'',letters=(ref.match(/[A-Z]+/i)||['A'])[0].toUpperCase();let col=0;for(const ch of letters)col=col*26+ch.charCodeAt(0)-64;col--;const v=cell.getElementsByTagName('v')[0]?.textContent??'';let value=v;if(cell.getAttribute('t')==='s')value=shared[Number(v)]??'';else if(cell.getAttribute('t')==='inlineStr')value=[...cell.getElementsByTagName('t')].map(t=>t.textContent).join('');else if(cell.getAttribute('t')==='b')value=v==='1'?'TRUE':'FALSE';row[col]=value}rows.push(row.map(x=>x??''))}return rows}}}
 async function readWorkbookRows(file){const ext=(file.name.split('.').pop()||'').toLowerCase();if(ext==='csv'||file.type==='text/csv')return parseCSV(await readTextFile(file));if(ext!=='xlsx')throw Error('Formato no compatible. Selecciona un archivo .xlsx o .csv');const book=await unzipXlsx(file);if(!book.sheets.length)throw Error('El Excel no contiene hojas');let selected=0;if(book.sheets.length>1){const options=book.sheets.map((x,i)=>`${i+1}. ${x.name}`).join('\n');const answer=prompt('Tu Excel tiene varias hojas. Escribe el número de la hoja que deseas importar:\n\n'+options,'1');if(answer===null)throw Error('Importación cancelada');selected=Number(answer)-1;if(!Number.isInteger(selected)||selected<0||selected>=book.sheets.length)throw Error('Número de hoja no válido')}return book.readSheet(selected)}
-function normalize(s){return String(s??"").replace(/^\uFEFF/,"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().replace(/\s+/g,"_")}
+function normalize(s){return String(s??"").replace(/^\uFEFF/,"").replace(/[\u200B-\u200D\u2060\u00A0]/g," ").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim().replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,"")}
+function findHeader(rows, requiredGroups){for(let i=0;i<Math.min(rows.length,15);i++){const h=(rows[i]||[]).map(normalize);if(requiredGroups.every(group=>group.some(k=>h.includes(normalize(k)))))return {index:i,head:h}}return {index:-1,head:[]}}
+function cell(row,index){return index<0?"":String(row?.[index]??"").trim()}
 function num(s){let v=String(s??"").trim().replace(/s\/\.?/ig,"").replace(/\s/g,"").replace(/[^0-9,.-]/g,"");if(!v)return NaN;const comma=v.lastIndexOf(","),dot=v.lastIndexOf(".");if(comma>=0&&dot>=0){if(comma>dot)v=v.replace(/\./g,"").replace(",",".");else v=v.replace(/,/g,"")}else if(comma>=0){const decimals=v.length-comma-1;v=decimals<=2?v.replace(",","."):v.replace(/,/g,"")}else if((v.match(/\./g)||[]).length>1){const parts=v.split(".");const dec=parts.pop();v=parts.join("")+"."+dec}return Number(v)}
 async function importProducts(){if(!isAdmin)return;const file=$("productCsv").files[0];if(!file){toast("Selecciona un archivo Excel (.xlsx) o CSV (.csv) de productos");return}try{const rows=await readWorkbookRows(file);const head=rows.shift().map(normalize),idx=(...keys)=>{for(const k of keys){const i=head.indexOf(k);if(i>=0)return i}return -1},ci=idx("codigo","cod_producto","codigo_producto"),ni=idx("nombre_del_producto","nombre_producto","producto","nombre"),ri=idx("precio_regular","precio","precio_venta"),ti=idx("tipo_de_oferta","tipo_oferta","tipo_promocion"),oi=idx("precio_de_oferta","precio_oferta","precio_promocional");if([ci,ni,ri].some(x=>x<0))throw Error("El archivo requiere CODIGO, NOMBRE DEL PRODUCTO y PRECIO REGULAR");let count=0;for(const r of rows){const codigo=(r[ci]||"").toUpperCase(),nombre=r[ni]||"",regular=num(r[ri]),offer=oi<0||!r[oi]?null:num(r[oi]);if(!codigo||!nombre||!Number.isFinite(regular)||regular<0||(offer!==null&&(!Number.isFinite(offer)||offer<0||offer>regular)))continue;await put(PRODUCTS,{codigo,nombre,precio_regular:regular,tipo_oferta:r[ti]|| (offer===null?"Sin oferta":"Precio especial"),precio_oferta:offer});count++}await refresh();toast(count+" productos importados o actualizados")}catch(e){toast("Error al importar: "+e.message)}}
-async function importCombos(){if(!isAdmin)return;const file=$("comboCsv").files[0];if(!file){toast("Selecciona un archivo Excel (.xlsx) o CSV (.csv) de combos");return}try{const rows=await readWorkbookRows(file);const head=rows.shift().map(normalize),idx=(...keys)=>{for(const k of keys){const i=head.indexOf(k);if(i>=0)return i}return -1},mi=idx("producto_principal","codigo_producto_principal"),ni=idx("nombre_del_combo","nombre_combo","combo"),ci=idx("componentes","productos_incluidos","detalle_combo"),ri=idx("precio_regular","precio"),ti=idx("tipo_de_oferta","tipo_oferta","tipo_promocion"),oi=idx("precio_de_oferta","precio_oferta","precio_promocional");if([mi,ni,ci,ri].some(x=>x<0))throw Error("El archivo requiere PRODUCTO PRINCIPAL, NOMBRE DEL COMBO, COMPONENTES y PRECIO REGULAR");let count=0;for(const r of rows){const main=(r[mi]||"").toUpperCase(),name=r[ni]||"",components=r[ci]||"",regular=num(r[ri]),offer=oi<0||!r[oi]?null:num(r[oi]);if(!products.some(p=>p.codigo===main)||!name||!components||!Number.isFinite(regular)||regular<0||(offer!==null&&(!Number.isFinite(offer)||offer<0||offer>regular)))continue;await put(COMBOS,{id:comboId(main,name),producto_principal:main,nombre_combo:name,componentes,precio_regular:regular,tipo_oferta:r[ti]|| (offer===null?"Sin oferta":"Precio especial"),precio_oferta:offer});count++}await refresh();toast(count+" combos importados o actualizados")}catch(e){toast("Error al importar: "+e.message)}}
+async function importCombos(){
+ if(!isAdmin)return;
+ const file=$("comboCsv").files[0];
+ if(!file){toast("Selecciona un archivo Excel (.xlsx) o CSV (.csv) de combos");return}
+ try{
+  const rows=await readWorkbookRows(file);
+  if(!rows.length)throw Error("La hoja seleccionada está vacía");
+  const header=findHeader(rows,[
+   ["producto_principal","codigo_producto_principal","codigo_del_producto_principal"],
+   ["nombre_del_combo","nombre_combo","combo"],
+   ["componentes","productos_incluidos","detalle_combo"],
+   ["precio_regular","precio"]
+  ]);
+  if(header.index<0)throw Error("No encuentro los encabezados requeridos. Se necesitan PRODUCTO PRINCIPAL, NOMBRE DEL COMBO, COMPONENTES y PRECIO REGULAR. Revisa que los encabezados estén en una sola fila.");
+  const head=header.head;
+  const idx=(...keys)=>{for(const k of keys){const i=head.indexOf(normalize(k));if(i>=0)return i}return -1};
+  const mi=idx("producto_principal","codigo_producto_principal","codigo_del_producto_principal"),
+        ni=idx("nombre_del_combo","nombre_combo","combo"),
+        ci=idx("componentes","productos_incluidos","detalle_combo"),
+        ri=idx("precio_regular","precio"),
+        ti=idx("tipo_de_oferta","tipo_oferta","tipo_promocion"),
+        oi=idx("precio_de_oferta","precio_oferta","precio_promocional");
+  const productByCode=new Map(products.map(p=>[String(p.codigo).trim().toUpperCase(),p]));
+  let count=0, skipped=0, missingMain=0;
+  const imported=[];
+  for(const r of rows.slice(header.index+1)){
+   const main=cell(r,mi).toUpperCase(),name=cell(r,ni),components=cell(r,ci),regularRaw=cell(r,ri),offerRaw=cell(r,oi);
+   if(!main&&!name&&!components&&!regularRaw&&!offerRaw)continue;
+   const regular=num(regularRaw),offer=oi<0||!offerRaw?null:num(offerRaw);
+   if(!productByCode.has(main)){skipped++;missingMain++;continue}
+   if(!name||!components||!Number.isFinite(regular)||regular<0||(offer!==null&&(!Number.isFinite(offer)||offer<0||offer>regular))){skipped++;continue}
+   const item={id:comboId(main,name),producto_principal:main,nombre_combo:name,componentes,tipo_oferta:cell(r,ti)||(offer===null?"Sin oferta":"Precio especial"),precio_regular:regular,precio_oferta:offer};
+   imported.push(item);
+  }
+  if(!imported.length)throw Error(`No se importó ningún combo. Filas omitidas: ${skipped}. Verifica que los códigos principales ya existan en Productos y que coincidan exactamente.`);
+  for(const item of imported)await put(COMBOS,item);
+  await refresh();
+  toast(`${count=imported.length} combos importados/actualizados${skipped?`; ${skipped} filas omitidas`:""}${missingMain?`; ${missingMain} sin producto principal registrado`:""}`);
+ }catch(e){toast("Error al importar combos: "+e.message)}
+}
 function download(name,content,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1200)}
 function csvQuote(v){return '"'+String(v??"").replace(/"/g,'""')+'"'}
 function exportProducts(){const cols=["codigo","nombre_del_producto","precio_regular","tipo_de_oferta","precio_de_oferta","descuento_aplicado"];download("sonia_productos.csv","\ufeff"+[cols.join(","),...products.map(p=>cols.map(k=>csvQuote(k==="descuento_aplicado"?discount(p.precio_regular,p.precio_oferta).toFixed(2):p[k])).join(","))].join("\r\n"),"text/csv;charset=utf-8")}

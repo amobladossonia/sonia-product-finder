@@ -26,3 +26,10 @@ Sube el contenido de esta carpeta a la raíz del repositorio GitHub Pages, reemp
 
 ## Datos y privacidad
 Los datos se guardan localmente en IndexedDB de cada dispositivo. Los archivos importados se procesan localmente. Cada dispositivo necesita importar su propia actualización. El PIN de administración es una barrera local básica, no seguridad empresarial.
+
+
+## Versión 3.3 – importación de combos
+- Búsqueda flexible de encabezados, sin depender de mayúsculas, tildes, espacios especiales o signos.
+- Detecta la fila de encabezados dentro de las primeras 15 filas.
+- Omite filas vacías y reporta filas omitidas o códigos principales no registrados.
+- Actualiza el caché del Service Worker para forzar la descarga de esta versión.
