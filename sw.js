@@ -1,5 +1,5 @@
-const CACHE="sonia-pwa-v4-1";
-const FILES=["./","./index.html","./app.js?v=4.1","./manifest.webmanifest","./logo-sonia-navy.png","./logo-sonia-white.png","./logo-sonia-responsive.png","./icons/icon-192.png","./icons/icon-512.png"];
+const CACHE="sonia-pwa-v5-0";
+const FILES=["./","./index.html","./app.js?v=5.0","./manifest.webmanifest","./logo-sonia-navy.png","./logo-sonia-white.png","./logo-sonia-responsive.png","./icons/icon-192.png","./icons/icon-512.png"];
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
 self.addEventListener("fetch",event=>{

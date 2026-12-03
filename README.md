@@ -1,14 +1,9 @@
-# SONIA Product Finder 4.1
+SONIA Product Finder v5.0
 
-Actualización visual con identidad SONIA: logotipo oficial, paleta azul noche/blanco/rojo, ícono responsive para celulares y tablets y mejoras de interfaz retail.
+Actualización: conexión con Supabase, usuarios individuales (ADMINSONIA y vendedoras), sincronización de catálogo y copia local IndexedDB para consultas offline.
 
-## Publicación en GitHub Pages
-1. Descomprime el ZIP.
-2. Sube **todo el contenido de esta carpeta** a la raíz del repositorio, reemplazando los archivos anteriores.
-3. Confirma con Commit changes.
-4. Abre la aplicación y fuerza la actualización con Ctrl + Shift + R.
+Publicación: subir el CONTENIDO de esta carpeta a la raíz del repositorio GitHub Pages, reemplazando archivos existentes. No borrar datos del navegador ni cambiar DB_VERSION (permanece en 2).
 
-## Conservación de datos
-La lógica de la aplicación se conserva. IndexedDB mantiene `DB_NAME=sonia-product-finder` y `DB_VERSION=2`; no borres los datos del navegador ni vuelvas a importar tus productos por esta actualización.
+La aplicación usa el endpoint y publishable key del proyecto Supabase configurado. No contiene claves secretas ni service_role.
 
-Los datos continúan almacenados localmente en cada dispositivo.
+Primera puesta en marcha: iniciar sesión como ADMINSONIA. Si la nube está vacía, usar SUBIR CATÁLOGO LOCAL A LA NUBE desde el equipo que contiene el catálogo correcto. En los demás equipos, iniciar sesión y descargar/sincronizar catálogo.
