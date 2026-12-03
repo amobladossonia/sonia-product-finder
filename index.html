@@ -1,94 +1,20 @@
 <!doctype html>
 <html lang="es">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#102b4e">
-  <meta name="description" content="Buscador offline de productos SONIA">
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="icons/icon-192.png">
-  <title>SONIA Product Finder</title>
-  <style>
-    :root{--navy:#102b4e;--blue:#1d527f;--red:#cf514b;--bg:#f3f5f7;--ink:#17212b;--muted:#687582;--line:#e0e6ec;--green:#137849;--amber:#fff6df}
-    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,"Segoe UI",sans-serif}
-    header{background:var(--navy);color:#fff;padding:17px 16px;position:sticky;top:0;z-index:3}
-    .head{max-width:760px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:10px}
-    .brand{font-size:21px;font-weight:850;letter-spacing:.4px}.brand small{display:block;font-size:9px;font-weight:550;letter-spacing:2px;opacity:.8;margin-top:3px}
-    .status{font-size:11px;border:1px solid #7590a8;border-radius:30px;padding:6px 9px;white-space:nowrap}
-    main{max-width:760px;margin:auto;padding:17px 13px 44px}
-    .tabs{display:flex;gap:8px;margin-bottom:14px}.tab,button{border:0;border-radius:11px;padding:11px 14px;font-weight:700;font-size:14px;cursor:pointer}.tab{flex:1;background:#e4eaf0;color:#314252}.tab.active{background:var(--navy);color:white}
-    .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:13px;box-shadow:0 3px 14px #102b4e08}
-    h1{font-size:22px;margin:0 0 6px}h2{font-size:17px;margin:0 0 11px}.muted{color:var(--muted);font-size:13px;line-height:1.45}
-    label{display:block;font-size:12px;font-weight:750;color:#536170;margin:12px 0 6px}
-    input,select{width:100%;padding:12px;border:1px solid #cbd5df;border-radius:10px;font-size:16px;background:#fff;color:var(--ink)}
-    input:focus,select:focus{outline:2px solid #a8c5df;border-color:var(--blue)}
-    button.primary{background:var(--navy);color:#fff;width:100%;margin-top:11px}button.secondary{background:#eaf0f5;color:var(--navy)}button.danger{background:#fff0ef;color:#a22e29}
-    button.small{font-size:12px;padding:8px 10px}
-    .resulthead{display:flex;justify-content:space-between;align-items:center;gap:8px}.pill{font-size:10px;font-weight:800;border-radius:30px;padding:6px 9px;background:#e7f5ed;color:var(--green)}
-    .code{font-size:12px;color:var(--muted);margin-top:4px}.prices{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:15px 0}
-    .price{background:#f2f5f7;border-radius:12px;padding:13px}.price span{display:block;font-size:12px;color:var(--muted)}.price strong{display:block;font-size:22px;margin-top:5px}.price.offer strong{color:var(--green)}
-    .line{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:10px 0;font-size:13px}.line span{color:var(--muted)}.saving{color:var(--green);font-weight:800}
-    .empty{text-align:center;color:var(--muted);padding:23px 10px}.hidden{display:none!important}
-    .notice{background:var(--amber);border:1px solid #f0dfb5;color:#72591a;border-radius:10px;padding:10px;font-size:12px;line-height:1.45;margin-bottom:12px}
-    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
-    .product{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line);padding:11px 0;font-size:13px}.product strong{display:block}.product small{color:var(--muted)}
-    .filelabel{display:block;background:#eaf0f5;color:var(--navy);padding:12px;border-radius:10px;text-align:center;font-weight:700;font-size:13px;margin-top:10px}
-    footer{text-align:center;color:#89939d;font-size:11px;padding:8px}
-    @media(min-width:600px){main{padding-top:24px}.card{padding:20px}}
-  </style>
-</head>
-<body>
-<header><div class="head"><div class="brand">SONIA<small>MUEBLES & DECORADO · PRODUCT FINDER</small></div><div class="status" id="connection">● LISTA</div></div></header>
-<main>
-  <nav class="tabs"><button class="tab active" id="searchTab" type="button">Buscador</button><button class="tab" id="adminTab" type="button">Administración</button></nav>
-  <section id="searchView">
-    <div class="card">
-      <h1>Buscar producto</h1><div class="muted">Escribe el código para consultar el precio y la promoción vigente.</div>
-      <label for="query">Código del producto</label><input id="query" autocomplete="off" autocapitalize="characters" placeholder="Ej. SON001">
-      <button class="primary" id="searchBtn" type="button">BUSCAR PRODUCTO</button>
-    </div>
-    <div id="result" class="card hidden"></div>
-    <div id="empty" class="card empty">Ingresa un código para consultar un producto.</div>
-    <div class="muted" style="text-align:center">La consulta funciona sin conexión después de cargar la aplicación por primera vez.</div>
-  </section>
-  <section id="adminView" class="hidden">
-    <div id="loginCard" class="card">
-      <h2>Acceso de administración</h2><p class="muted">El personal de ventas puede consultar precios sin entrar a esta sección.</p>
-      <label for="pin">PIN de administrador</label><input id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="PIN">
-      <button class="primary" id="loginBtn" type="button">INGRESAR</button>
-      <p class="muted">PIN inicial de esta primera versión: <b>2468</b>. Cámbialo después de entrar.</p>
-    </div>
-    <div id="adminPanel" class="hidden">
-      <div class="notice"><b>Importante:</b> esta versión no almacena costos ni márgenes. El PIN es una barrera básica de uso local, no un sistema de seguridad empresarial. No uses este prototipo para guardar información confidencial.</div>
-      <div class="card">
-        <h2>Importar lista de productos</h2><p class="muted">Selecciona un archivo CSV. Si el código ya existe, sus datos se actualizarán. Columnas requeridas: <b>codigo, nombre, precio_regular</b>. Opcionales: <b>tipo_oferta, precio_oferta</b>.</p>
-        <input id="csvFile" type="file" accept=".csv,text/csv">
-        <button class="primary" id="importBtn" type="button">IMPORTAR / ACTUALIZAR CSV</button>
-        <button class="secondary" id="templateBtn" type="button" style="width:100%;margin-top:8px">DESCARGAR PLANTILLA CSV</button>
-      </div>
-      <div class="card">
-        <h2>Registrar o editar producto</h2>
-        <label for="pCode">Código único</label><input id="pCode" placeholder="SON006">
-        <label for="pName">Nombre del producto</label><input id="pName" placeholder="Nombre descriptivo">
-        <div class="grid2"><div><label for="pRegular">Precio regular (S/)</label><input id="pRegular" type="number" min="0" step=".01" placeholder="0.00"></div>
-          <div><label for="pType">Tipo de oferta</label><select id="pType"><option>Sin oferta</option><option>Precio especial</option><option>Descuento fijo</option><option>Descuento porcentual</option><option>Liquidación</option><option>Promoción de campaña</option></select></div></div>
-        <label for="pOffer">Precio oferta (S/) — opcional</label><input id="pOffer" type="number" min="0" step=".01" placeholder="Dejar vacío si no aplica">
-        <button class="primary" id="saveBtn" type="button">GUARDAR PRODUCTO</button>
-      </div>
-      <div class="card">
-        <div class="resulthead"><h2>Productos registrados</h2><span class="pill" id="count">0</span></div>
-        <div id="productsList"></div>
-        <div class="row" style="margin-top:12px"><button class="secondary small" id="exportBtn">EXPORTAR CSV</button><button class="secondary small" id="backupBtn">RESPALDO JSON</button></div>
-      </div>
-      <div class="card">
-        <h2>Cambiar PIN</h2><label for="newPin">Nuevo PIN (4 a 8 números)</label><input id="newPin" type="password" inputmode="numeric" placeholder="Nuevo PIN">
-        <button class="secondary" id="changePinBtn" style="width:100%;margin-top:10px">ACTUALIZAR PIN</button>
-        <button class="danger" id="logoutBtn" style="width:100%;margin-top:10px">CERRAR SESIÓN</button>
-      </div>
-    </div>
-  </section>
-  <footer>SONIA PRODUCT FINDER · Versión inicial 1.0</footer>
-</main>
-<div id="toast" style="position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#17212b;color:white;padding:11px 16px;border-radius:30px;font-size:13px;display:none;z-index:5;max-width:90%;text-align:center"></div>
-<script src="app.js"></script>
-</body></html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#102b4e"><meta name="description" content="Buscador offline de productos, combos y promociones SONIA"><link rel="manifest" href="manifest.webmanifest"><title>SONIA Product Finder</title>
+<style>
+:root{--navy:#102b4e;--blue:#245b87;--green:#18764b;--ink:#182432;--muted:#667482;--line:#e1e7ed;--amber:#fff7e5}*{box-sizing:border-box}body{margin:0;background:#f3f5f7;color:var(--ink);font-family:Arial,Helvetica,sans-serif}header{background:var(--navy);color:#fff;padding:15px 16px}.head{max-width:760px;margin:auto;display:flex;align-items:center;justify-content:space-between}.brand{font-weight:900;letter-spacing:1.5px;font-size:20px}.brand small{display:block;font-size:9px;letter-spacing:1px;font-weight:600;margin-top:3px}.status{font-size:11px;color:#c8e7d5}main{max-width:760px;margin:auto;padding:16px}.tabs{display:flex;gap:8px;margin-bottom:14px}.tab,button{border:0;border-radius:10px;padding:12px 14px;font-weight:750;font-size:14px;cursor:pointer}.tab{flex:1;background:#e4eaf0;color:#314252}.tab.active{background:var(--navy);color:white}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:13px;box-shadow:0 3px 14px #102b4e08}h1{font-size:22px;margin:0 0 6px}h2{font-size:17px;margin:0 0 11px}.muted{color:var(--muted);font-size:13px;line-height:1.45}label{display:block;font-size:12px;font-weight:750;color:#536170;margin:12px 0 6px}input,select,textarea{width:100%;padding:12px;border:1px solid #cbd5df;border-radius:10px;font-size:16px;background:#fff;color:var(--ink)}textarea{min-height:74px;resize:vertical}input:focus,select:focus,textarea:focus{outline:2px solid #a8c5df;border-color:var(--blue)}button.primary{background:var(--navy);color:#fff;width:100%;margin-top:11px}button.secondary{background:#eaf0f5;color:var(--navy)}button.danger{background:#fff0ef;color:#a22e29}button.small{font-size:12px;padding:8px 10px}.resulthead{display:flex;justify-content:space-between;align-items:center;gap:8px}.pill{font-size:10px;font-weight:800;border-radius:30px;padding:6px 9px;background:#e7f5ed;color:var(--green)}.code{font-size:12px;color:var(--muted);margin-top:4px}.prices{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:15px 0}.price{background:#f2f5f7;border-radius:12px;padding:13px}.price span{display:block;font-size:12px;color:var(--muted)}.price strong{display:block;font-size:22px;margin-top:5px}.price.offer strong{color:var(--green)}.line{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:10px 0;font-size:13px}.line span{color:var(--muted)}.saving{color:var(--green);font-weight:800}.empty{text-align:center;color:var(--muted);padding:23px 10px}.hidden{display:none!important}.notice{background:var(--amber);border:1px solid #f0dfb5;color:#72591a;border-radius:10px;padding:10px;font-size:12px;line-height:1.45;margin-bottom:12px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}.product{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line);padding:11px 0;font-size:13px}.product strong{display:block}.product small{display:block;color:var(--muted);margin-top:3px}.actions{flex:0 0 auto}.combo-results{margin-top:12px}.combo-card{border:1px solid var(--line);border-radius:13px;padding:13px;margin-top:10px;background:#fbfcfd}.combo-card h3{font-size:15px;margin:0}.combo-card .prices{margin:10px 0}.combo-card .price strong{font-size:19px}.no-combos{margin-top:18px;padding:12px;background:#f7f9fb;border-radius:10px}.section-note{padding:10px;background:#f4f7fa;border-radius:10px;margin-bottom:10px}.filelabel{display:block;background:#eaf0f5;color:var(--navy);padding:12px;border-radius:10px;text-align:center;font-weight:700;font-size:13px;margin-top:10px}footer{text-align:center;color:#89939d;font-size:11px;padding:8px}@media(min-width:600px){main{padding-top:24px}.card{padding:20px}}
+</style></head>
+<body><header><div class="head"><div class="brand">SONIA<small>MUEBLES & DECORADO · PRODUCT FINDER</small></div><div class="status" id="connection">● LISTA</div></div></header>
+<main><nav class="tabs"><button class="tab active" id="searchTab" type="button">Buscador</button><button class="tab" id="adminTab" type="button">Administración</button></nav>
+<section id="searchView"><div class="card"><h1>Buscar producto</h1><div class="muted">Escribe el código del producto para consultar su precio y descubrir sus combos.</div><label for="query">Código del producto</label><input id="query" autocomplete="off" autocapitalize="characters" placeholder="Ej. CAM001"><button class="primary" id="searchBtn" type="button">BUSCAR PRODUCTO</button></div><div id="result" class="card hidden"></div><div id="empty" class="card empty">Ingresa un código para consultar un producto.</div><div class="muted" style="text-align:center">La consulta funciona sin conexión después de cargar la aplicación por primera vez.</div></section>
+<section id="adminView" class="hidden"><div id="loginCard" class="card"><h2>Acceso de administración</h2><p class="muted">El personal de ventas puede consultar precios sin entrar a esta sección.</p><label for="pin">PIN de administrador</label><input id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="PIN"><button class="primary" id="loginBtn" type="button">INGRESAR</button><p class="muted">PIN inicial: <b>2468</b>. Cámbialo después de entrar.</p></div>
+<div id="adminPanel" class="hidden"><div class="notice"><b>Importante:</b> los descuentos se calculan automáticamente como precio regular menos precio de oferta. No se almacenan costos ni márgenes. El PIN es una barrera básica local, no seguridad empresarial.</div>
+<div class="card"><h2>Importar y exportar productos</h2><p class="muted">Columnas: CODIGO, NOMBRE DEL PRODUCTO, PRECIO REGULAR, TIPO DE OFERTA, PRECIO DE OFERTA y DESCUENTO APLICADO. El descuento se calcula; la columna se incluye como referencia en la exportación y se ignora al importar.</p><input id="productCsv" type="file" accept=".csv,text/csv"><button class="primary" id="importProductsBtn">IMPORTAR / ACTUALIZAR PRODUCTOS</button><div class="row"><button class="secondary small" id="productTemplateBtn">PLANTILLA CSV</button><button class="secondary small" id="exportProductsBtn">EXPORTAR PRODUCTOS</button></div><div class="muted" id="productCount">0 productos</div></div>
+<div class="card"><h2>Registrar o editar producto</h2><label for="pCode">Código único</label><input id="pCode" placeholder="CAM001"><label for="pName">Nombre del producto</label><input id="pName" placeholder="Cama marca X de 2 plazas"><div class="grid2"><div><label for="pRegular">Precio regular (S/)</label><input id="pRegular" type="number" min="0" step=".01" placeholder="0.00"></div><div><label for="pType">Tipo de oferta</label><select id="pType"><option>Sin oferta</option><option>Precio especial</option><option>Descuento fijo</option><option>Descuento porcentual</option><option>Liquidación</option><option>Promoción de campaña</option></select></div></div><label for="pOffer">Precio de oferta (S/) — opcional</label><input id="pOffer" type="number" min="0" step=".01" placeholder="Vacío si no aplica"><div class="muted">Descuento aplicado: automático según los dos precios.</div><button class="primary" id="saveProductBtn">GUARDAR PRODUCTO</button><button class="secondary" id="clearProductBtn" style="width:100%;margin-top:8px">LIMPIAR FORMULARIO</button></div>
+<div class="card"><div class="resulthead"><h2>Productos registrados</h2><span class="pill" id="productCountBadge">Listado</span></div><div id="productsList"></div></div>
+<div class="card"><h2>Combos y promociones</h2><p class="muted">Cada combo se vincula al código del producto principal. No necesita un código independiente. Si registras el mismo nombre de combo para el mismo producto principal, se actualizará.</p><input id="comboCsv" type="file" accept=".csv,text/csv"><button class="primary" id="importCombosBtn">IMPORTAR / ACTUALIZAR COMBOS</button><div class="row"><button class="secondary small" id="comboTemplateBtn">PLANTILLA COMBOS</button><button class="secondary small" id="exportCombosBtn">EXPORTAR COMBOS</button></div></div>
+<div class="card"><h2>Registrar o editar combo</h2><label for="cMain">Producto principal</label><select id="cMain"><option value="">Selecciona el producto principal</option></select><label for="cName">Nombre del combo</label><input id="cName" placeholder="Cama + colchón Paraíso"><label for="cComponents">Componentes del combo</label><textarea id="cComponents" placeholder="Cama marca X de 2 plazas + colchón Paraíso de 2 plazas"></textarea><div class="grid2"><div><label for="cRegular">Precio regular (S/)</label><input id="cRegular" type="number" min="0" step=".01" placeholder="0.00"></div><div><label for="cType">Tipo de oferta</label><select id="cType"><option>Precio especial</option><option>Descuento fijo</option><option>Descuento porcentual</option><option>Liquidación</option><option>Promoción de campaña</option><option>Sin oferta</option></select></div></div><label for="cOffer">Precio de oferta (S/) — opcional</label><input id="cOffer" type="number" min="0" step=".01" placeholder="Vacío si no aplica"><div class="muted">El descuento aplicado se calcula automáticamente.</div><button class="primary" id="saveComboBtn">GUARDAR COMBO</button><button class="secondary" id="clearComboBtn" style="width:100%;margin-top:8px">LIMPIAR FORMULARIO</button></div>
+<div class="card"><div class="resulthead"><h2>Combos registrados</h2><span class="pill" id="comboCount">0 combos</span></div><div id="combosList"></div></div>
+<div class="card"><h2>Respaldo completo</h2><p class="muted">Descarga productos y combos juntos en un archivo JSON de respaldo.</p><button class="secondary" id="backupBtn" style="width:100%">DESCARGAR RESPALDO JSON</button><label for="newPin">Nuevo PIN (4 a 8 números)</label><input id="newPin" type="password" inputmode="numeric" placeholder="Nuevo PIN"><button class="secondary" id="changePinBtn" style="width:100%;margin-top:10px">ACTUALIZAR PIN</button><button class="danger" id="logoutBtn" style="width:100%;margin-top:10px">CERRAR SESIÓN</button></div>
+</div></section><footer>SONIA PRODUCT FINDER · Versión 2.0 · Productos + combos</footer></main><div id="toast" style="position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#17212b;color:white;padding:11px 16px;border-radius:30px;font-size:13px;display:none;z-index:5;max-width:90%;text-align:center"></div><script src="app.js"></script></body></html>

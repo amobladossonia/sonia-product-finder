@@ -1,47 +1,39 @@
-# SONIA PRODUCT FINDER — Primera versión
+# SONIA PRODUCT FINDER — Versión 2.0
 
 ## Qué incluye
-- Buscador exacto por código.
-- Consulta de precio regular, precio de oferta, descuento en soles y porcentaje.
-- Base local por dispositivo usando IndexedDB.
-- Administración básica con PIN.
-- Alta, edición y eliminación de productos.
-- Importación y exportación CSV; respaldo JSON.
-- Service Worker y manifiesto PWA para instalación/offline.
+- Búsqueda por código del producto principal.
+- Ficha del producto con precio regular, oferta y descuento calculado automáticamente.
+- Botón VER MÁS que despliega los combos y promociones asociados a ese producto.
+- Administración de productos y combos por separado.
+- Los combos se relacionan con el código del producto principal y no necesitan código propio.
+- Importación/exportación CSV separada para productos y combos.
+- Respaldo JSON conjunto de productos y combos.
+- IndexedDB local, PIN local básico y PWA/offline.
 
-## Datos de ejemplo
-La primera ejecución crea cinco productos de demostración (SON001–SON005). Reemplázalos con la lista real de SONIA.
+## Estructura de datos
+### Productos
+`codigo,nombre_del_producto,precio_regular,tipo_de_oferta,precio_de_oferta,descuento_aplicado`
 
-## Ejecutar y publicar sin instalar programas
-1. Crea una cuenta gratuita en GitHub si no tienes una.
-2. Crea un repositorio nuevo llamado `sonia-product-finder`.
-3. Sube todos los archivos y carpetas de este ZIP conservando su estructura.
-4. En GitHub abre Settings → Pages.
-5. En Build and deployment elige `Deploy from a branch`, branch `main`, folder `/ (root)` y guarda.
-6. Espera a que GitHub Pages publique el sitio. La dirección tendrá la forma `https://TU-USUARIO.github.io/sonia-product-finder/`.
-7. Abre esa dirección en Chrome/Android o Safari/iPhone con internet al menos una vez. Luego instala desde el menú del navegador y prueba el modo avión.
+### Combos
+`producto_principal,nombre_del_combo,componentes,precio_regular,tipo_de_oferta,precio_de_oferta,descuento_aplicado`
 
-## Importación CSV
-Usa la plantilla `plantilla_productos_sonia.csv`. Encabezados:
-`codigo,nombre,precio_regular,tipo_oferta,precio_oferta`
+`descuento_aplicado` es calculado por la app (precio regular menos precio de oferta; si no hay oferta, es cero). La columna se incluye en las plantillas/exportaciones como referencia, pero no se utiliza para calcular ni se requiere al importar.
 
-- `codigo`, `nombre` y `precio_regular` son obligatorios.
-- `tipo_oferta` y `precio_oferta` son opcionales.
-- Para un producto sin oferta, deja `precio_oferta` vacío.
-- El precio de oferta no puede superar el precio regular.
-- Si el código ya existe, se actualiza; si no existe, se agrega.
+Un combo queda identificado por la combinación de `producto_principal` + `nombre_del_combo`. Si se importa otro registro con esa misma combinación, se actualiza.
 
-## Actualizar los celulares
-Cada celular tiene su propia base de datos local. Para distribuir nuevos precios:
-1. En el dispositivo administrador importa el CSV actualizado.
-2. Exporta el CSV desde Administración.
-3. Comparte ese archivo por el medio que prefieras.
-4. En cada celular, abre Administración e importa el archivo.
+## Migración desde versión 1
+La base de datos local conserva la tabla de productos existente y crea una tabla adicional para combos. No se borra la información local anterior. Si la app anterior ya tenía productos guardados, se conservan en el mismo navegador/dispositivo.
 
-La app y su base local no necesitan internet para consultar productos. La primera apertura e instalación PWA sí requieren internet.
+## Publicar actualización en GitHub Pages
+1. Descomprime el ZIP.
+2. En GitHub abre el repositorio `sonia-product-finder`.
+3. En Code, entra a la raíz del repositorio (no dentro de `sonia_product_finder`).
+4. Add file → Upload files y sube los archivos del interior de esta carpeta, reemplazando los archivos existentes cuando GitHub lo indique.
+5. Commit changes. GitHub Pages volverá a publicar la app.
+6. Recarga la aplicación. Si ves la versión anterior, cierra y vuelve a abrirla o recarga tras unos minutos; el Service Worker puede conservar recursos anteriores durante un breve periodo.
 
-## Seguridad y alcance de esta versión
-Esta es una PWA estática sin servidor ni cuentas centralizadas. El PIN protege de forma básica la pantalla de administración en ese navegador, pero no es seguridad fuerte: una persona con conocimientos técnicos puede saltárselo. No almacena costos, márgenes, datos personales ni información sensible. Para un control de acceso robusto y administración centralizada se necesitaría un backend, autenticación y probablemente costos/operación adicionales.
+## Importante sobre los dispositivos
+Cada dispositivo mantiene su propia base local. Para compartir actualizaciones entre teléfonos, importa en cada dispositivo el CSV de productos y el CSV de combos. El JSON es un respaldo completo, no un archivo de importación desde la interfaz actual.
 
-## Nota de compatibilidad
-PWA/offline requiere HTTPS (GitHub Pages lo proporciona) o localhost. En iPhone, abre el enlace en Safari y usa Compartir → Añadir a pantalla de inicio. En Android, Chrome suele ofrecer Instalar aplicación o Añadir a pantalla de inicio.
+## Seguridad
+El PIN es una barrera local básica y no ofrece control de acceso empresarial. No almacenes costos, márgenes ni datos confidenciales.

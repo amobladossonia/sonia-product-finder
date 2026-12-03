@@ -1,2 +1,2 @@
-﻿codigo,nombre,precio_regular,tipo_oferta,precio_oferta
-SON006,Producto de ejemplo,50,Precio especial,40
+﻿codigo,nombre_del_producto,precio_regular,tipo_de_oferta,precio_de_oferta,descuento_aplicado
+CAM001,Cama marca X de 2 plazas,1000,Sin oferta,,0.00
