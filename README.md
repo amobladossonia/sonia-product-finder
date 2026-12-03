@@ -41,6 +41,6 @@ Los datos se guardan localmente en IndexedDB de cada dispositivo. Los archivos i
 - Caché PWA actualizada a `sonia-pwa-v3-4` para evitar que Chrome reutilice el JavaScript anterior.
 
 
-## Versión 3.6: beneficio adicional
+## Versión 3.7: beneficio adicional
 
 La ficha de producto admite el campo opcional `beneficio_adicional` (por ejemplo, `Regalo sorpresa` o `2 almohadas de obsequio`). Se muestra en los detalles del producto con un distintivo de regalo. La importación de productos reconoce la columna `BENEFICIO ADICIONAL` y alias como `BENEFICIO`, `REGALO SORPRESA` o `BENEFICIO EXTRA`. Si se importa una hoja antigua sin esa columna, se conserva el beneficio que ya tuviera cada producto. La exportación y la plantilla CSV incluyen la nueva columna.
