@@ -11,27 +11,76 @@ main{max-width:980px;margin:auto;padding:20px 17px 34px}.tabs{display:flex;gap:1
 @media(min-width:720px){main{padding-top:25px}.card{padding:22px}#searchView>.card:first-child{padding:28px}.tabs{max-width:460px}.tab{font-size:14px}}
 @media(max-width:520px){header{padding:18px 15px 21px}.brand{font-size:22px}.brand small{font-size:8px}.status{font-size:9px;padding:7px 8px}main{padding:14px 12px 28px}.card{padding:15px;border-radius:16px;margin-bottom:12px}.tabs{gap:5px;padding:5px;border-radius:13px}.tab{padding:11px 8px;font-size:12px}.grid2{gap:8px}.prices{gap:7px}.price{padding:11px}.price strong{font-size:19px}.row{gap:7px}.row button{padding:10px 7px;font-size:10px}.product{align-items:flex-start}.actions{flex-direction:column}.actions button{width:100%}}
 
-/* SONIA Product Finder 3.9 — identidad de marca y experiencia retail */
-:root{--navy:#070618;--navy2:#11102d;--blue:#242044;--cyan:#f3f2f7;--orange:#ff0140;--orange2:#fff0f4;--green:#16734a;--ink:#171625;--muted:#777584;--line:#e8e7ed;--paper:#fff;--bg:#f5f5f7;--amber:#fff4e8;--shadow:0 12px 30px rgba(7,6,24,.065)}
-body{background:linear-gradient(180deg,#fff 0,#f7f7f9 230px,#f4f4f6 100%);color:var(--ink)}
-header{background:#fff;color:var(--navy);padding:15px 20px 13px;box-shadow:0 3px 18px rgba(7,6,24,.07);border-bottom:3px solid var(--orange)}
-header:after{display:none}.head{max-width:1060px;min-height:58px}.brand{display:flex;align-items:center;gap:17px;font-size:0;letter-spacing:0}.brand img{display:block;width:205px;height:76px;object-fit:contain;object-position:left center}.brand span{font-size:10px;letter-spacing:1.35px;font-weight:850;color:#777584;border-left:1px solid #e6e5eb;padding:8px 0 8px 16px}
-.status{color:#fff;background:var(--navy);border:0;border-radius:7px;padding:9px 13px;font-size:10px;letter-spacing:.8px}
-main{max-width:1060px;padding:24px 19px 38px}.tabs{max-width:480px;background:#eeedf2;border:1px solid #e6e5eb;border-radius:12px;padding:5px;box-shadow:none}.tab{border-radius:9px;color:#6e6b7b}.tab.active{background:var(--navy);color:#fff;box-shadow:0 4px 10px #07061824}
-.card{border:1px solid #e9e8ed;border-radius:15px;box-shadow:0 7px 22px rgba(7,6,24,.045);padding:21px}.card h2{color:var(--navy)}h1,h2,h3{color:var(--navy)}
-#searchView>.card:first-child{position:relative;overflow:hidden;background:linear-gradient(120deg,#fff 0%,#fff 72%,#fff5f7 100%);border:1px solid #e9e8ed;border-top:0;padding:28px 28px 25px}
-#searchView>.card:first-child:before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--orange)}
-#searchView>.card:first-child:after{content:"SONIA";position:absolute;right:22px;top:15px;font-size:clamp(34px,7vw,70px);font-weight:950;letter-spacing:-4px;color:rgba(7,6,24,.035);pointer-events:none}
-#query{border:1.5px solid #d9d7e1;border-radius:10px;background:#fff;min-height:56px;font-size:19px;color:var(--navy)}#query:focus{border-color:var(--orange);box-shadow:0 0 0 3px #ff014018}
-button{border-radius:9px}button.primary,#searchBtn{background:var(--orange);color:#fff;border:0;box-shadow:0 6px 15px #ff014027;font-weight:900}button.primary:hover,#searchBtn:hover{background:#e90039;box-shadow:0 8px 18px #ff014033}button.secondary{background:#f0eff4;color:var(--navy);border:1px solid #e1dfe8}button.danger{background:#fff0f2;color:#b40030;border-color:#ffd5df}
-#result{border-top:0;border-left:5px solid var(--navy)}.pill{background:#fce8ee;color:#c90036}.price{background:#f5f4f7;border-color:#e9e7ed}.price strong{color:var(--navy)}.price.offer{background:#fff0f4;border-color:#ffd5df}.price.offer strong{color:#d60039}.saving{color:#16734a}
-.benefit{background:#fff7f8;border:1px solid #ffdbe3;color:#6c2638}.benefit b{color:#cf0038}.combo-card{border:1px solid #e8e6ed;border-left:4px solid var(--orange);border-radius:12px;background:#fff}.no-combos,.section-note{background:#f6f5f8;border-color:#e9e7ed}.notice{background:#fff7f8;border-color:#ffdbe3;color:#6c2638}
-label{color:#514e60}input,select,textarea{border-color:#dedce5;border-radius:10px;background:#fff}input:focus,select:focus,textarea:focus{border-color:var(--orange);box-shadow:0 0 0 3px #ff014018}
-#adminPanel>.card h2:before{background:var(--orange)}#productCount,#productCountBadge,#comboCount{color:var(--orange)}#loginCard{border-top:0;border-left:5px solid var(--orange)}#loginBtn{background:var(--navy)}footer{color:#8a8794;border-top:1px solid #e9e8ed;margin-top:20px}
-@media(max-width:520px){header{padding:10px 13px 9px}.head{gap:8px}.brand{gap:8px}.brand img{width:145px;height:57px}.brand span{font-size:8px;letter-spacing:.7px;padding-left:8px}.status{font-size:8px;padding:7px 8px}main{padding:15px 12px 28px}#searchView>.card:first-child{padding:22px 17px 20px}#searchView>.card:first-child:after{right:10px;top:10px;font-size:40px}.card{padding:16px}}
 
+/* SONIA Product Finder 4.0 — identidad visual oficial */
+:root{
+ --navy:#070618;--navy2:#11102b;--blue:#242044;--cyan:#f6f5f8;
+ --orange:#ff0140;--orange2:#fff0f4;--green:#176b4b;--ink:#171625;
+ --muted:#777584;--line:#e9e8ee;--paper:#fff;--bg:#f7f7f9;
+ --amber:#fff5f7;--shadow:0 8px 26px rgba(7,6,24,.055)
+}
+*{box-sizing:border-box}
+body{background:#f7f7f9;color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+header{background:var(--navy);color:#fff;padding:16px 22px;border:0;box-shadow:0 4px 18px rgba(7,6,24,.12)}
+header:after{display:none}
+.head{max-width:1060px;min-height:62px}
+.brand{display:flex;align-items:center;gap:18px;font-size:0;letter-spacing:0}
+.brand img{width:205px;height:68px;object-fit:contain;object-position:left center;display:block}
+.brand span{font-size:9px;letter-spacing:1.35px;font-weight:750;color:#d9d8e3;border-left:1px solid #ffffff35;padding:7px 0 7px 17px}
+.status{background:#ffffff12;color:#fff;border:1px solid #ffffff30;border-radius:30px;padding:8px 12px;font-size:10px}
+main{max-width:1060px;padding:27px 20px 42px}
+.tabs{max-width:470px;background:#efeff3;border:1px solid #e7e6ec;border-radius:12px;padding:4px;gap:4px;box-shadow:none}
+.tab{border-radius:9px;color:#696777;background:transparent}
+.tab.active{background:var(--navy);color:#fff;box-shadow:none}
+.card{background:#fff;border:1px solid #eae9ef;border-radius:14px;padding:23px;box-shadow:var(--shadow)}
+h1,h2,h3,.card h2{color:var(--navy)}
+h1{font-size:clamp(23px,3vw,28px);font-weight:760;letter-spacing:-.7px}
+h2{font-size:17px;font-weight:760;letter-spacing:-.2px}
+.muted{color:#777584}
+label{color:#5f5d6c;font-size:10px;letter-spacing:.75px}
+input,select,textarea{border:1px solid #dfdee6;border-radius:9px;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{border-color:var(--navy);box-shadow:0 0 0 3px rgba(7,6,24,.08)}
+button{border-radius:9px;transition:background .15s,transform .15s}
+button.primary,#searchBtn{background:var(--navy);color:#fff;border:1px solid var(--navy);box-shadow:none;font-weight:800}
+button.primary:hover,#searchBtn:hover{background:#201d43;box-shadow:0 4px 12px rgba(7,6,24,.13)}
+button.secondary{background:#f4f3f7;color:var(--navy);border:1px solid #e6e4ec}
+button.danger{background:#fff1f4;color:#b60032;border:1px solid #ffd5df}
+#searchView>.card:first-child{background:#fff;border:1px solid #eae9ef;border-top:0;border-radius:14px;padding:27px}
+#searchView>.card:first-child:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--navy)}
+#searchView>.card:first-child:after{display:none}
+#query{border:1px solid #dcdbe4;border-radius:9px;min-height:54px;font-size:18px;color:var(--navy)}
+#query:focus{border-color:var(--navy);box-shadow:0 0 0 3px rgba(7,6,24,.08)}
+#result{border-top:1px solid #eae9ef;border-left:4px solid var(--navy)}
+.pill{background:#fff0f4;color:#c90036;border:1px solid #ffd9e2}
+.price{background:#f7f7f9;border:1px solid #ecebf0;border-radius:11px}
+.price strong{color:var(--navy)}
+.price.offer{background:#fff4f6;border-color:#ffd9e2}
+.price.offer strong{color:#d9003b}
+.saving{color:#176b4b}
+.benefit{background:#fff6f8;border:1px solid #f8dce4;color:#5f3440;border-radius:11px}
+.benefit b{color:#c90036}
+.combo-card{border:1px solid #eae9ef;border-left:3px solid var(--navy);border-radius:11px;background:#fff}
+.no-combos,.section-note{background:#f7f7f9;border:1px solid #eae9ef}
+.notice{background:#fff6f8;border:1px solid #f8dce4;color:#6c3544}
+#adminPanel>.card h2:before{background:var(--navy)}
+#productCount,#productCountBadge,#comboCount{color:var(--navy)}
+#loginCard{border-top:0;border-left:4px solid var(--navy)}
+#loginBtn{background:var(--navy)}
+.filelabel{background:#f2f1f6;color:var(--navy)}
+footer{color:#8a8894;border-top:1px solid #e9e8ee;margin-top:22px}
+@media(max-width:520px){
+ header{padding:12px 14px}
+ .head{min-height:54px;gap:7px}
+ .brand{gap:9px}
+ .brand img{width:145px;height:53px}
+ .brand span{font-size:7px;letter-spacing:.65px;padding-left:9px}
+ .status{font-size:8px;padding:7px 8px}
+ main{padding:16px 12px 30px}
+ #searchView>.card:first-child{padding:21px 17px}
+ .card{padding:16px}
+}
 </style></head>
-<body><header><div class="head"><div class="brand"><img src="logo-sonia-navy.png" alt="SONIA Muebles & Decorado"><span>CATÁLOGO COMERCIAL</span></div><div class="status" id="connection">● LISTA</div></div></header>
+<body><header><div class="head"><div class="brand"><img src="logo-sonia-white.png" alt="SONIA Muebles & Decorado"><span>CATÁLOGO COMERCIAL</span></div><div class="status" id="connection">● LISTA</div></div></header>
 <main><nav class="tabs"><button class="tab active" id="searchTab" type="button">Buscador</button><button class="tab" id="adminTab" type="button">Administración</button></nav>
 <section id="searchView"><div class="card"><h1>Buscar producto</h1><div class="muted">Escribe el código del producto para consultar su precio y descubrir sus combos.</div><label for="query">Código del producto</label><input id="query" autocomplete="off" autocapitalize="characters" placeholder="Ej. CAM001"><button class="primary" id="searchBtn" type="button">BUSCAR PRODUCTO</button></div><div id="result" class="card hidden"></div><div id="empty" class="card empty">Ingresa un código para consultar un producto.</div><div class="muted" style="text-align:center">La consulta funciona sin conexión después de cargar la aplicación por primera vez.</div></section>
 <section id="adminView" class="hidden"><div id="loginCard" class="card"><h2>Acceso de administración</h2><p class="muted">El personal de ventas puede consultar precios sin entrar a esta sección.</p><label for="pin">PIN de administrador</label><input id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="PIN"><button class="primary" id="loginBtn" type="button">INGRESAR</button><p class="muted">PIN inicial: <b>2468</b>. Cámbialo después de entrar.</p></div>
@@ -43,4 +92,4 @@ label{color:#514e60}input,select,textarea{border-color:#dedce5;border-radius:10p
 <div class="card"><h2>Registrar o editar combo</h2><label for="cMain">Producto principal</label><select id="cMain"><option value="">Selecciona el producto principal</option></select><label for="cName">Nombre del combo</label><input id="cName" placeholder="Cama + colchón Paraíso"><label for="cComponents">Componentes del combo</label><textarea id="cComponents" placeholder="Cama marca X de 2 plazas + colchón Paraíso de 2 plazas"></textarea><div class="grid2"><div><label for="cRegular">Precio regular (S/)</label><input id="cRegular" type="number" min="0" step=".01" placeholder="0.00"></div><div><label for="cType">Tipo de oferta</label><select id="cType"><option>Precio especial</option><option>Descuento fijo</option><option>Descuento porcentual</option><option>Liquidación</option><option>Promoción de campaña</option><option>Sin oferta</option></select></div></div><label for="cOffer">Precio de oferta (S/) — opcional</label><input id="cOffer" type="number" min="0" step=".01" placeholder="Vacío si no aplica"><div class="muted">El descuento aplicado se calcula automáticamente.</div><button class="primary" id="saveComboBtn">GUARDAR COMBO</button><button class="secondary" id="clearComboBtn" style="width:100%;margin-top:8px">LIMPIAR FORMULARIO</button></div>
 <div class="card"><div class="resulthead"><h2>Combos registrados</h2><span class="pill" id="comboCount">0 combos</span></div><div id="combosList"></div></div>
 <div class="card"><h2>Respaldo completo</h2><p class="muted">Descarga productos y combos juntos en un archivo JSON de respaldo.</p><button class="secondary" id="backupBtn" style="width:100%">DESCARGAR RESPALDO JSON</button><label for="newPin">Nuevo PIN (4 a 8 números)</label><input id="newPin" type="password" inputmode="numeric" placeholder="Nuevo PIN"><button class="secondary" id="changePinBtn" style="width:100%;margin-top:10px">ACTUALIZAR PIN</button><button class="danger" id="logoutBtn" style="width:100%;margin-top:10px">CERRAR SESIÓN</button></div>
-</div></section><footer>SONIA · CATÁLOGO COMERCIAL · PRODUCTOS + COMBOS + PROMOCIONES</footer></main><div id="toast" style="position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#17212b;color:white;padding:11px 16px;border-radius:30px;font-size:13px;display:none;z-index:5;max-width:90%;text-align:center"></div><script src="app.js?v=3.9"></script></body></html>
+</div></section><footer>SONIA · CATÁLOGO COMERCIAL · PRODUCTOS + COMBOS + PROMOCIONES</footer></main><div id="toast" style="position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#17212b;color:white;padding:11px 16px;border-radius:30px;font-size:13px;display:none;z-index:5;max-width:90%;text-align:center"></div><script src="app.js?v=4.0"></script></body></html>
