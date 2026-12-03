@@ -44,3 +44,8 @@ Los datos se guardan localmente en IndexedDB de cada dispositivo. Los archivos i
 ## Versión 3.7: beneficio adicional
 
 La ficha de producto admite el campo opcional `beneficio_adicional` (por ejemplo, `Regalo sorpresa` o `2 almohadas de obsequio`). Se muestra en los detalles del producto con un distintivo de regalo. La importación de productos reconoce la columna `BENEFICIO ADICIONAL` y alias como `BENEFICIO`, `REGALO SORPRESA` o `BENEFICIO EXTRA`. Si se importa una hoja antigua sin esa columna, se conserva el beneficio que ya tuviera cada producto. La exportación y la plantilla CSV incluyen la nueva columna.
+
+
+## Versión 3.8 – Rediseño visual Retail
+
+Actualización de presentación visual completa para buscador y administración. Se conservan los identificadores HTML, la lógica de JavaScript, IndexedDB (DB_VERSION 2), la importación Excel/CSV, los combos, beneficios, PIN y funcionamiento PWA/offline. Al publicar, reemplazar los archivos en la raíz del repositorio. No borrar datos del navegador.
